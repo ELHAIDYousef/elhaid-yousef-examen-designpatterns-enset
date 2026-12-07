@@ -2,6 +2,7 @@ package ma.enset;
 
 import java.util.Locale;
 import ma.enset.adapter.AncienCalculateurAdapter;
+import ma.enset.builder.ExpeditionBuilder;
 import ma.enset.decorator.ManutentionSpeciale;
 import ma.enset.decorator.SuiviRenforce;
 import ma.enset.factory.PolitiqueTarifaireFactory;
@@ -57,9 +58,10 @@ public class Application {
             case "T9"  -> t9();
             case "T10" -> t10();
             case "T11" -> t11();
+            case "T12" -> t12();
             default    -> {
                 t1(); t2(); t3(); t4(); t5();
-                t6(); t7(); t8(); t9(); t10(); t11();
+                t6(); t7(); t8(); t9(); t10(); t11(); t12();
             }
         }
     }
@@ -279,5 +281,24 @@ public class Application {
 
         System.out.println("-- Type inconnu : AVION");
         attendreRefus("creer", () -> PolitiqueTarifaireFactory.creer("AVION"), null);
+    }
+
+    static void t12() {
+        SecurityContext.connecter("agent1", "AGENT");
+        System.out.println("=== T12 : Builder — construction de la Figure 1 ===");
+        Expedition e = new ExpeditionBuilder()
+                .colis("COL-001", 2.0)
+                .troncon(CAS, RAB, 90, "STANDARD")
+                .troncon(RAB, KEN, 45, "EXPRESS")
+                .build();
+        System.out.println("Colis : " + e.getColis());
+        for (Troncon t : e.getItineraire()) {
+            System.out.println("  " + t);
+        }
+        System.out.println("Attendu : itinéraire valide, coût = 34,60 DH");
+        System.out.println("Obtenu  : valide = " + e.itineraireValide() + ", coût = " + dh(e.estimerCout()));
+
+        System.out.println("-- build() sans colis");
+        attendreRefus("build", () -> new ExpeditionBuilder().troncon(CAS, RAB, 90, "STANDARD").build(), null);
     }
 }
