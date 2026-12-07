@@ -13,6 +13,7 @@ import ma.enset.model.Troncon;
 import ma.enset.model.TronconSimple;
 import ma.enset.model.TypeSite;
 import ma.enset.observer.ServiceInformationClient;
+import ma.enset.security.SecurityContext;
 import ma.enset.observer.TableauDeBord;
 import ma.enset.strategy.TarifExpress;
 import ma.enset.strategy.TarifStandard;
@@ -40,7 +41,7 @@ public class Application {
     }
 
     public static void main(String[] args) {
-        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8");
+        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10");
         List<String> aLancer = args.length == 0 ? tests : List.of(args[0].toUpperCase());
         for (String t : aLancer) {
             switch (t) {
@@ -52,12 +53,15 @@ public class Application {
                 case "T6" -> t6();
                 case "T7" -> t7();
                 case "T8" -> t8();
+                case "T9" -> t9();
+                case "T10" -> t10();
                 default -> System.out.println("Test inconnu : " + t);
             }
         }
     }
 
     static void t1() {
+        SecurityContext.connecter("agent1", "AGENT");
         System.out.println("=== T1 : Strategy (a) — politiques tarifaires remplaçables ===");
         Expedition e = figure1();
         double p = e.getColis().getPoids();
@@ -78,6 +82,7 @@ public class Application {
     }
 
     static void t2() {
+        SecurityContext.connecter("agent1", "AGENT");
         System.out.println("=== T2 : Adapter (b) — ancien calculateur ===");
         Expedition e = new Expedition(new Colis("COL-002", 2.3456));
         e.ajouterTroncon(new TronconSimple(CAS, RAB, 90, new AncienCalculateurAdapter(new AncienCalculateur())));
@@ -101,6 +106,7 @@ public class Application {
     }
 
     static void t3() {
+        SecurityContext.connecter("agent1", "AGENT");
         System.out.println("=== T3 : Validations et itinéraire invalide ===");
         System.out.println("-- 1. Colis de poids 0");
         attendreRefus("colis", () -> new Colis("COL-X", 0), null);
@@ -124,6 +130,7 @@ public class Application {
     }
 
     static void t4() {
+        SecurityContext.connecter("agent1", "AGENT");
         System.out.println("=== T4 : State (c) — cycle normal ===");
         Expedition e = figure1();
         System.out.println("Attendu : Préparation -> En transit -> Livrée");
@@ -135,6 +142,7 @@ public class Application {
     }
 
     static void t5() {
+        SecurityContext.connecter("agent1", "AGENT");
         System.out.println("=== T5 : State (c) — appels refusés ===");
         Expedition e = figure1();
         System.out.println("-- 1. confirmerLivraison() en Préparation");
@@ -151,6 +159,7 @@ public class Application {
     }
 
     static void t6() {
+        SecurityContext.connecter("agent1", "AGENT");
         System.out.println("=== T6 : Observer (d) — abonnement et désabonnement ===");
         Expedition e = figure1();
         TableauDeBord tableau = new TableauDeBord();
@@ -179,6 +188,7 @@ public class Application {
     }
 
     static void t7() {
+        SecurityContext.connecter("agent1", "AGENT");
         System.out.println("=== T7 : Decorator (e) — options cumulables ===");
         Expedition e = new Expedition(new Colis("COL-001", 2.0));
         Troncon t1 = new ManutentionSpeciale(new SuiviRenforce(new TronconSimple(CAS, RAB, 90, new TarifStandard())));
@@ -200,6 +210,7 @@ public class Application {
     }
 
     static void t8() {
+        SecurityContext.connecter("agent1", "AGENT");
         System.out.println("=== T8 : Journalisation (f) — succès et exception ===");
         Expedition e = figure1();
         System.out.println("-- 1. estimerCout()");
@@ -216,5 +227,36 @@ public class Application {
             System.out.println("Obtenu  : refus -> " + ex.getMessage());
         }
         System.out.println("État    : " + e.getEtat().getNom());
+    }
+
+    static void t9() {
+        System.out.println("=== T9 : Sécurité (g) — rôle AGENT accepté ===");
+        SecurityContext.connecter("agent1", "AGENT");
+        Expedition e = figure1();
+        System.out.println("Attendu : En transit, puis Livrée");
+        e.expedier();
+        System.out.println("Obtenu  : après expedier() -> " + e.getEtat().getNom());
+        e.confirmerLivraison();
+        System.out.println("Obtenu  : après confirmerLivraison() -> " + e.getEtat().getNom());
+    }
+
+    static void t10() {
+        System.out.println("=== T10 : Sécurité (g) — accès refusé, état inchangé ===");
+        Expedition e = figure1();
+
+        System.out.println("-- 1. CLIENT : expedier()");
+        SecurityContext.connecter("client1", "CLIENT");
+        attendreRefus("expedier", e::expedier, e);
+
+        System.out.println("-- 2. Déconnecté : expedier()");
+        SecurityContext.deconnecter();
+        attendreRefus("expedier", e::expedier, e);
+
+        System.out.println("-- 3. AGENT : expedier() accepté, puis CLIENT : confirmerLivraison()");
+        SecurityContext.connecter("agent1", "AGENT");
+        e.expedier();
+        System.out.println("Après expedier() par l'agent : " + e.getEtat().getNom());
+        SecurityContext.connecter("client1", "CLIENT");
+        attendreRefus("confirmerLivraison", e::confirmerLivraison, e);
     }
 }

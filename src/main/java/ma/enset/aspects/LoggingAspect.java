@@ -3,12 +3,15 @@ package ma.enset.aspects;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.DeclarePrecedence;
 
 /**
  *
  * @author Yousef ELHAID
  */
 @Aspect
+// Journalisation à l'extérieur de la sécurité : un refus est journalisé comme exception
+@DeclarePrecedence("ma.enset.aspects.LoggingAspect, ma.enset.aspects.SecurityAspect")
 public class LoggingAspect {
 
     // Niveau d'appel courant : 2 espaces d'indentation par niveau
