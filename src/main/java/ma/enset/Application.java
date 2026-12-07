@@ -36,12 +36,15 @@ public class Application {
     }
 
     public static void main(String[] args) {
-        List<String> tests = List.of("T1", "T2");
+        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5");
         List<String> aLancer = args.length == 0 ? tests : List.of(args[0].toUpperCase());
         for (String t : aLancer) {
             switch (t) {
                 case "T1" -> t1();
                 case "T2" -> t2();
+                case "T3" -> t3();
+                case "T4" -> t4();
+                case "T5" -> t5();
                 default -> System.out.println("Test inconnu : " + t);
             }
         }
@@ -74,5 +77,69 @@ public class Application {
         System.out.println("Attendu : 2346 g, 90.0 km, 1550 centimes -> 15,50 DH");
         double cout = e.estimerCout();
         System.out.println("Obtenu  : " + dh(cout));
+    }
+
+    // Exécute une action qui doit être refusée ; affiche le message et l'état
+    static void attendreRefus(String libelle, Runnable action, Expedition e) {
+        System.out.println("Attendu : refus" + (e == null ? "" : ", état = " + e.getEtat().getNom()));
+        try {
+            action.run();
+            System.out.println("Obtenu  : ACCEPTÉ (anormal) — " + libelle);
+        } catch (RuntimeException ex) {
+            System.out.println("Obtenu  : refus -> " + ex.getMessage());
+        }
+        if (e != null) {
+            System.out.println("État    : " + e.getEtat().getNom());
+        }
+    }
+
+    static void t3() {
+        System.out.println("=== T3 : Validations et itinéraire invalide ===");
+        System.out.println("-- 1. Colis de poids 0");
+        attendreRefus("colis", () -> new Colis("COL-X", 0), null);
+
+        System.out.println("-- 2. Tronçon de distance -10");
+        attendreRefus("tronçon", () -> new TronconSimple(CAS, RAB, -10, new TarifStandard()), null);
+
+        System.out.println("-- 3. Itinéraire vide : estimerCout()");
+        Expedition vide = new Expedition(new Colis("COL-003", 1.0));
+        attendreRefus("estimerCout", vide::estimerCout, vide);
+        System.out.println("-- 3. Itinéraire vide : expedier()");
+        attendreRefus("expedier", vide::expedier, vide);
+
+        System.out.println("-- 4. Itinéraire non continu (CAS->RAB puis KEN->RAB)");
+        Expedition rompu = new Expedition(new Colis("COL-004", 1.0));
+        rompu.ajouterTroncon(new TronconSimple(CAS, RAB, 90, new TarifStandard()));
+        rompu.ajouterTroncon(new TronconSimple(KEN, RAB, 45, new TarifStandard()));
+        System.out.println("itineraireValide() = " + rompu.itineraireValide() + " (attendu : false)");
+        attendreRefus("estimerCout", rompu::estimerCout, rompu);
+        attendreRefus("expedier", rompu::expedier, rompu);
+    }
+
+    static void t4() {
+        System.out.println("=== T4 : State (c) — cycle normal ===");
+        Expedition e = figure1();
+        System.out.println("Attendu : Préparation -> En transit -> Livrée");
+        System.out.println("État initial          : " + e.getEtat().getNom());
+        e.expedier();
+        System.out.println("Après expedier()      : " + e.getEtat().getNom());
+        e.confirmerLivraison();
+        System.out.println("Après confirmerLivraison() : " + e.getEtat().getNom());
+    }
+
+    static void t5() {
+        System.out.println("=== T5 : State (c) — appels refusés ===");
+        Expedition e = figure1();
+        System.out.println("-- 1. confirmerLivraison() en Préparation");
+        attendreRefus("confirmerLivraison", e::confirmerLivraison, e);
+
+        e.expedier();
+        System.out.println("-- 2. ajouterTroncon() en transit");
+        attendreRefus("ajouterTroncon", () -> e.ajouterTroncon(new TronconSimple(KEN, CAS, 100, new TarifStandard())), e);
+        System.out.println("Tronçons : " + e.getItineraire().size() + " (attendu : 2)");
+
+        e.confirmerLivraison();
+        System.out.println("-- 3. expedier() une fois Livrée");
+        attendreRefus("expedier", e::expedier, e);
     }
 }

@@ -2,6 +2,8 @@ package ma.enset.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import ma.enset.state.EtatExpedition;
+import ma.enset.state.EtatPreparation;
 
 /**
  *
@@ -11,13 +13,30 @@ public class Expedition {
 
     private final Colis colis;
     private final List<Troncon> itineraire = new ArrayList<>();
+    private EtatExpedition etat = new EtatPreparation();
 
     public Expedition(Colis colis) {
         this.colis = colis;
     }
 
     public void ajouterTroncon(Troncon t) {
-        itineraire.add(t);
+        etat.ajouterTroncon(this, t);
+    }
+
+    public void expedier() {
+        etat.expedier(this);
+    }
+
+    public void confirmerLivraison() {
+        etat.confirmerLivraison(this);
+    }
+
+    public void setEtat(EtatExpedition e) {
+        this.etat = e;
+    }
+
+    public EtatExpedition getEtat() {
+        return etat;
     }
 
     // Valide : au moins 1 tronçon, et l'arrivée de chaque tronçon = départ du suivant
