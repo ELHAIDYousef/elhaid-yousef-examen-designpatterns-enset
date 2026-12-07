@@ -10,6 +10,8 @@ import ma.enset.model.Site;
 import ma.enset.model.Troncon;
 import ma.enset.model.TronconSimple;
 import ma.enset.model.TypeSite;
+import ma.enset.observer.ServiceInformationClient;
+import ma.enset.observer.TableauDeBord;
 import ma.enset.strategy.TarifExpress;
 import ma.enset.strategy.TarifStandard;
 
@@ -36,7 +38,7 @@ public class Application {
     }
 
     public static void main(String[] args) {
-        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5");
+        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5", "T6");
         List<String> aLancer = args.length == 0 ? tests : List.of(args[0].toUpperCase());
         for (String t : aLancer) {
             switch (t) {
@@ -45,6 +47,7 @@ public class Application {
                 case "T3" -> t3();
                 case "T4" -> t4();
                 case "T5" -> t5();
+                case "T6" -> t6();
                 default -> System.out.println("Test inconnu : " + t);
             }
         }
@@ -141,5 +144,33 @@ public class Application {
         e.confirmerLivraison();
         System.out.println("-- 3. expedier() une fois Livrée");
         attendreRefus("expedier", e::expedier, e);
+    }
+
+    static void t6() {
+        System.out.println("=== T6 : Observer (d) — abonnement et désabonnement ===");
+        Expedition e = figure1();
+        TableauDeBord tableau = new TableauDeBord();
+        ServiceInformationClient service = new ServiceInformationClient();
+        e.abonner(tableau);
+        e.abonner(service);
+
+        System.out.println("-- 1. Deux abonnés, expedier()");
+        System.out.println("Attendu : 2 notifications");
+        e.expedier();
+
+        System.out.println("-- 2. Service client désabonné, confirmerLivraison()");
+        e.desabonner(service);
+        System.out.println("Attendu : 1 notification (tableau de bord)");
+        e.confirmerLivraison();
+
+        System.out.println("-- 3. expedier() sur une expédition Livrée");
+        System.out.println("Attendu : refus, aucune notification");
+        try {
+            e.expedier();
+            System.out.println("Obtenu  : ACCEPTÉ (anormal)");
+        } catch (IllegalStateException ex) {
+            System.out.println("Obtenu  : refus -> " + ex.getMessage() + " (aucune notification)");
+        }
+        System.out.println("État    : " + e.getEtat().getNom());
     }
 }

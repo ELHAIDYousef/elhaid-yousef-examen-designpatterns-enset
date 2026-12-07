@@ -2,6 +2,7 @@ package ma.enset.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import ma.enset.observer.ObservateurExpedition;
 import ma.enset.state.EtatExpedition;
 import ma.enset.state.EtatPreparation;
 
@@ -14,6 +15,7 @@ public class Expedition {
     private final Colis colis;
     private final List<Troncon> itineraire = new ArrayList<>();
     private EtatExpedition etat = new EtatPreparation();
+    private final List<ObservateurExpedition> observateurs = new ArrayList<>();
 
     public Expedition(Colis colis) {
         this.colis = colis;
@@ -33,6 +35,7 @@ public class Expedition {
 
     public void setEtat(EtatExpedition e) {
         this.etat = e;
+        notifierObservateurs(); // seulement après un changement d'état réussi
     }
 
     public EtatExpedition getEtat() {
@@ -64,6 +67,20 @@ public class Expedition {
             total += t.calculerCout(colis.getPoids());
         }
         return total;
+    }
+
+    public void abonner(ObservateurExpedition o) {
+        observateurs.add(o);
+    }
+
+    public void desabonner(ObservateurExpedition o) {
+        observateurs.remove(o);
+    }
+
+    private void notifierObservateurs() {
+        for (ObservateurExpedition o : new ArrayList<>(observateurs)) {
+            o.mettreAJour(this);
+        }
     }
 
     public Colis getColis() {
