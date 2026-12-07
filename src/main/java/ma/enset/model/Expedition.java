@@ -35,6 +35,18 @@ public class Expedition {
         return true;
     }
 
+    // Somme des coûts de tous les tronçons (options comprises)
+    public double estimerCout() {
+        if (!itineraireValide()) {
+            throw new IllegalStateException("Estimation impossible : itinéraire invalide");
+        }
+        double total = 0;
+        for (Troncon t : itineraire) {
+            total += t.calculerCout(colis.getPoids());
+        }
+        return total;
+    }
+
     public Colis getColis() {
         return colis;
     }
