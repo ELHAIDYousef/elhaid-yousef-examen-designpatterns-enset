@@ -19,7 +19,8 @@ public class LoggingAspect {
 
     // Getters, toString() et méthodes générées des enums exclus pour garder des logs lisibles
     @Around("execution(* *(..)) && (within(ma.enset.model..*) || within(ma.enset.strategy..*) || within(ma.enset.legacy..*)"
-            + " || within(ma.enset.adapter..*) || within(ma.enset.state..*) || within(ma.enset.observer..*) || within(ma.enset.decorator..*))"
+            + " || within(ma.enset.adapter..*) || within(ma.enset.state..*) || within(ma.enset.observer..*) || within(ma.enset.decorator..*)"
+            + " || within(ma.enset.factory..*))"
             + " && !execution(* get*()) && !execution(String toString())"
             + " && !execution(* values()) && !execution(* valueOf(..))")
     public Object journaliser(ProceedingJoinPoint jp) throws Throwable {

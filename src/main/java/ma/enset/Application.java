@@ -4,6 +4,7 @@ import java.util.Locale;
 import ma.enset.adapter.AncienCalculateurAdapter;
 import ma.enset.decorator.ManutentionSpeciale;
 import ma.enset.decorator.SuiviRenforce;
+import ma.enset.factory.PolitiqueTarifaireFactory;
 import ma.enset.legacy.AncienCalculateur;
 import ma.enset.model.Colis;
 import ma.enset.model.Expedition;
@@ -14,6 +15,7 @@ import ma.enset.model.TypeSite;
 import ma.enset.observer.ServiceInformationClient;
 import ma.enset.observer.TableauDeBord;
 import ma.enset.security.SecurityContext;
+import ma.enset.strategy.PolitiqueTarifaire;
 import ma.enset.strategy.TarifExpress;
 import ma.enset.strategy.TarifStandard;
 
@@ -54,9 +56,10 @@ public class Application {
             case "T8"  -> t8();
             case "T9"  -> t9();
             case "T10" -> t10();
+            case "T11" -> t11();
             default    -> {
                 t1(); t2(); t3(); t4(); t5();
-                t6(); t7(); t8(); t9(); t10();
+                t6(); t7(); t8(); t9(); t10(); t11();
             }
         }
     }
@@ -259,5 +262,22 @@ public class Application {
         System.out.println("Après expedier() par l'agent : " + e.getEtat().getNom());
         SecurityContext.connecter("client1", "CLIENT");
         attendreRefus("confirmerLivraison", e::confirmerLivraison, e);
+    }
+
+    static void t11() {
+        SecurityContext.connecter("agent1", "AGENT");
+        System.out.println("=== T11 : Factory — création des politiques tarifaires ===");
+        System.out.println("Tronçon CAS -> RAB 90 km, colis de 2 kg");
+        System.out.println("Attendu : STANDARD = 15,20 DH, EXPRESS = 24,80 DH, ANCIEN = 15,50 DH");
+        StringBuilder sb = new StringBuilder();
+        for (String type : new String[]{"STANDARD", "EXPRESS", "ANCIEN"}) {
+            PolitiqueTarifaire politique = PolitiqueTarifaireFactory.creer(type);
+            Troncon t = new TronconSimple(CAS, RAB, 90, politique);
+            sb.append(sb.length() == 0 ? "" : ", ").append(type).append(" = ").append(dh(t.calculerCout(2.0)));
+        }
+        System.out.println("Obtenu  : " + sb);
+
+        System.out.println("-- Type inconnu : AVION");
+        attendreRefus("creer", () -> PolitiqueTarifaireFactory.creer("AVION"), null);
     }
 }
