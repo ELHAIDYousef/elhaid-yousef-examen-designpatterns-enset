@@ -2,6 +2,8 @@ package ma.enset;
 
 import java.util.List;
 import java.util.Locale;
+import ma.enset.adapter.AncienCalculateurAdapter;
+import ma.enset.legacy.AncienCalculateur;
 import ma.enset.model.Colis;
 import ma.enset.model.Expedition;
 import ma.enset.model.Site;
@@ -34,11 +36,12 @@ public class Application {
     }
 
     public static void main(String[] args) {
-        List<String> tests = List.of("T1");
+        List<String> tests = List.of("T1", "T2");
         List<String> aLancer = args.length == 0 ? tests : List.of(args[0].toUpperCase());
         for (String t : aLancer) {
             switch (t) {
                 case "T1" -> t1();
+                case "T2" -> t2();
                 default -> System.out.println("Test inconnu : " + t);
             }
         }
@@ -62,5 +65,14 @@ public class Application {
         System.out.println("Après setPolitique(TarifStandard) sur le tronçon 2");
         System.out.println("Attendu : tronçon 2 = 11,60 DH, total = 26,80 DH");
         System.out.println("Obtenu  : tronçon 2 = " + dh(t2.calculerCout(p)) + ", total = " + dh(e.estimerCout()));
+    }
+
+    static void t2() {
+        System.out.println("=== T2 : Adapter (b) — ancien calculateur ===");
+        Expedition e = new Expedition(new Colis("COL-002", 2.3456));
+        e.ajouterTroncon(new TronconSimple(CAS, RAB, 90, new AncienCalculateurAdapter(new AncienCalculateur())));
+        System.out.println("Attendu : 2346 g, 90.0 km, 1550 centimes -> 15,50 DH");
+        double cout = e.estimerCout();
+        System.out.println("Obtenu  : " + dh(cout));
     }
 }
