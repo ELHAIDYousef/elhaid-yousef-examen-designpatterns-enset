@@ -1,0 +1,39 @@
+package ma.enset.aspects;
+
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+
+/**
+ *
+ * @author Yousef ELHAID
+ */
+@Aspect
+public class LoggingAspect {
+
+    // Niveau d'appel courant : 2 espaces d'indentation par niveau
+    private static int profondeur = 0;
+
+    // Getters et toString() exclus pour garder des logs lisibles
+    @Around("execution(* *(..)) && (within(ma.enset.model..*) || within(ma.enset.strategy..*) || within(ma.enset.legacy..*)"
+            + " || within(ma.enset.adapter..*) || within(ma.enset.state..*) || within(ma.enset.observer..*) || within(ma.enset.decorator..*))"
+            + " && !execution(* get*()) && !execution(String toString())")
+    public Object journaliser(ProceedingJoinPoint jp) throws Throwable {
+        String methode = jp.getSignature().getDeclaringType().getSimpleName()
+                + "." + jp.getSignature().getName() + "()";
+        String marge = "  ".repeat(profondeur);
+        System.out.println("[LOG] " + marge + "→ " + methode);
+        profondeur++;
+        try {
+            Object resultat = jp.proceed();
+            profondeur--;
+            System.out.println("[LOG] " + marge + "← " + methode + " : succès");
+            return resultat;
+        } catch (Throwable t) {
+            profondeur--;
+            System.out.println("[LOG] " + marge + "← " + methode + " : exception "
+                    + t.getClass().getSimpleName() + " (" + t.getMessage() + ")");
+            throw t; // l'exception est toujours relancée
+        }
+    }
+}

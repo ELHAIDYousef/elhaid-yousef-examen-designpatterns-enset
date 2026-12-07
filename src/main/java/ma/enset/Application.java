@@ -40,7 +40,7 @@ public class Application {
     }
 
     public static void main(String[] args) {
-        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5", "T6", "T7");
+        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8");
         List<String> aLancer = args.length == 0 ? tests : List.of(args[0].toUpperCase());
         for (String t : aLancer) {
             switch (t) {
@@ -51,6 +51,7 @@ public class Application {
                 case "T5" -> t5();
                 case "T6" -> t6();
                 case "T7" -> t7();
+                case "T8" -> t8();
                 default -> System.out.println("Test inconnu : " + t);
             }
         }
@@ -196,5 +197,24 @@ public class Application {
         System.out.println("Après setPolitique(TarifExpress) sur le tronçon 1 décoré");
         System.out.println("Attendu : tronçon 1 = 34,80 DH, total = 57,20 DH");
         System.out.println("Obtenu  : tronçon 1 = " + dh(t1.calculerCout(p)) + ", total = " + dh(e.estimerCout()));
+    }
+
+    static void t8() {
+        System.out.println("=== T8 : Journalisation (f) — succès et exception ===");
+        Expedition e = figure1();
+        System.out.println("-- 1. estimerCout()");
+        System.out.println("Attendu : logs avec succès");
+        double cout = e.estimerCout();
+        System.out.println("Obtenu  : " + dh(cout));
+
+        System.out.println("-- 2. confirmerLivraison() en Préparation");
+        System.out.println("Attendu : logs avec exception IllegalStateException");
+        try {
+            e.confirmerLivraison();
+            System.out.println("Obtenu  : ACCEPTÉ (anormal)");
+        } catch (IllegalStateException ex) {
+            System.out.println("Obtenu  : refus -> " + ex.getMessage());
+        }
+        System.out.println("État    : " + e.getEtat().getNom());
     }
 }
