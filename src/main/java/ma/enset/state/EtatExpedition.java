@@ -11,20 +11,16 @@ public interface EtatExpedition {
 
     // Par défaut, toute opération est refusée ; chaque état redéfinit ce qu'il autorise
     default void ajouterTroncon(Expedition e, Troncon t) {
-        throw refus("ajouterTroncon");
+        throw new IllegalStateException("Refusé : ajouterTroncon() impossible dans l'état " + getNom());
     }
 
     default void expedier(Expedition e) {
-        throw refus("expedier");
+        throw new IllegalStateException("Refusé : expedier() impossible dans l'état " + getNom());
     }
 
     default void confirmerLivraison(Expedition e) {
-        throw refus("confirmerLivraison");
+        throw new IllegalStateException("Refusé : confirmerLivraison() impossible dans l'état " + getNom());
     }
 
     String getNom();
-
-    private IllegalStateException refus(String operation) {
-        return new IllegalStateException("Refusé : " + operation + "() impossible dans l'état " + getNom());
-    }
 }

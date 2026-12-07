@@ -14,10 +14,11 @@ public class LoggingAspect {
     // Niveau d'appel courant : 2 espaces d'indentation par niveau
     private static int profondeur = 0;
 
-    // Getters et toString() exclus pour garder des logs lisibles
+    // Getters, toString() et méthodes générées des enums exclus pour garder des logs lisibles
     @Around("execution(* *(..)) && (within(ma.enset.model..*) || within(ma.enset.strategy..*) || within(ma.enset.legacy..*)"
             + " || within(ma.enset.adapter..*) || within(ma.enset.state..*) || within(ma.enset.observer..*) || within(ma.enset.decorator..*))"
-            + " && !execution(* get*()) && !execution(String toString())")
+            + " && !execution(* get*()) && !execution(String toString())"
+            + " && !execution(* values()) && !execution(* valueOf(..))")
     public Object journaliser(ProceedingJoinPoint jp) throws Throwable {
         String methode = jp.getSignature().getDeclaringType().getSimpleName()
                 + "." + jp.getSignature().getName() + "()";
