@@ -3,6 +3,8 @@ package ma.enset;
 import java.util.List;
 import java.util.Locale;
 import ma.enset.adapter.AncienCalculateurAdapter;
+import ma.enset.decorator.ManutentionSpeciale;
+import ma.enset.decorator.SuiviRenforce;
 import ma.enset.legacy.AncienCalculateur;
 import ma.enset.model.Colis;
 import ma.enset.model.Expedition;
@@ -38,7 +40,7 @@ public class Application {
     }
 
     public static void main(String[] args) {
-        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5", "T6");
+        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5", "T6", "T7");
         List<String> aLancer = args.length == 0 ? tests : List.of(args[0].toUpperCase());
         for (String t : aLancer) {
             switch (t) {
@@ -48,6 +50,7 @@ public class Application {
                 case "T4" -> t4();
                 case "T5" -> t5();
                 case "T6" -> t6();
+                case "T7" -> t7();
                 default -> System.out.println("Test inconnu : " + t);
             }
         }
@@ -172,5 +175,26 @@ public class Application {
             System.out.println("Obtenu  : refus -> " + ex.getMessage() + " (aucune notification)");
         }
         System.out.println("État    : " + e.getEtat().getNom());
+    }
+
+    static void t7() {
+        System.out.println("=== T7 : Decorator (e) — options cumulables ===");
+        Expedition e = new Expedition(new Colis("COL-001", 2.0));
+        Troncon t1 = new ManutentionSpeciale(new SuiviRenforce(new TronconSimple(CAS, RAB, 90, new TarifStandard())));
+        Troncon t2 = new SuiviRenforce(new TronconSimple(RAB, KEN, 45, new TarifExpress()));
+        e.ajouterTroncon(t1);
+        e.ajouterTroncon(t2);
+        double p = e.getColis().getPoids();
+        System.out.println("Attendu : 25,20 DH + 22,40 DH = 47,60 DH");
+        System.out.println("  " + t1);
+        System.out.println("  " + t2);
+        System.out.println("Obtenu  : " + dh(t1.calculerCout(p)) + " + " + dh(t2.calculerCout(p))
+                + " = " + dh(e.estimerCout()));
+
+        // La politique change sur le tronçon décoré : les options restent
+        t1.setPolitique(new TarifExpress());
+        System.out.println("Après setPolitique(TarifExpress) sur le tronçon 1 décoré");
+        System.out.println("Attendu : tronçon 1 = 34,80 DH, total = 57,20 DH");
+        System.out.println("Obtenu  : tronçon 1 = " + dh(t1.calculerCout(p)) + ", total = " + dh(e.estimerCout()));
     }
 }
