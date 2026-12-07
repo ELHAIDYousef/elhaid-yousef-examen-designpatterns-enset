@@ -1,6 +1,5 @@
 package ma.enset;
 
-import java.util.List;
 import java.util.Locale;
 import ma.enset.adapter.AncienCalculateurAdapter;
 import ma.enset.decorator.ManutentionSpeciale;
@@ -13,8 +12,8 @@ import ma.enset.model.Troncon;
 import ma.enset.model.TronconSimple;
 import ma.enset.model.TypeSite;
 import ma.enset.observer.ServiceInformationClient;
-import ma.enset.security.SecurityContext;
 import ma.enset.observer.TableauDeBord;
+import ma.enset.security.SecurityContext;
 import ma.enset.strategy.TarifExpress;
 import ma.enset.strategy.TarifStandard;
 
@@ -41,21 +40,23 @@ public class Application {
     }
 
     public static void main(String[] args) {
-        List<String> tests = List.of("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10");
-        List<String> aLancer = args.length == 0 ? tests : List.of(args[0].toUpperCase());
-        for (String t : aLancer) {
-            switch (t) {
-                case "T1" -> t1();
-                case "T2" -> t2();
-                case "T3" -> t3();
-                case "T4" -> t4();
-                case "T5" -> t5();
-                case "T6" -> t6();
-                case "T7" -> t7();
-                case "T8" -> t8();
-                case "T9" -> t9();
-                case "T10" -> t10();
-                default -> System.out.println("Test inconnu : " + t);
+        // Sans argument : tous les tests. Avec un argument (ex. T3) : seulement ce test.
+        String test = args.length > 0 ? args[0].toUpperCase() : "TOUS";
+
+        switch (test) {
+            case "T1"  -> t1();
+            case "T2"  -> t2();
+            case "T3"  -> t3();
+            case "T4"  -> t4();
+            case "T5"  -> t5();
+            case "T6"  -> t6();
+            case "T7"  -> t7();
+            case "T8"  -> t8();
+            case "T9"  -> t9();
+            case "T10" -> t10();
+            default    -> {
+                t1(); t2(); t3(); t4(); t5();
+                t6(); t7(); t8(); t9(); t10();
             }
         }
     }
